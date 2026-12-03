@@ -21,14 +21,14 @@
       position: absolute;
       top: 14px;
       left: 14px;
-      background: rgba(5, 7, 12, 0.78);
+      background: rgba(5, 7, 12, 0.82);
       color: #e2e8f0;
       padding: 14px 16px;
       border: 1px solid rgba(237, 137, 54, 0.45);
       border-radius: 8px;
       pointer-events: none;
       z-index: 10;
-      min-width: 220px;
+      min-width: 245px;
     }
     .ui-title {
       font-weight: bold;
@@ -38,8 +38,8 @@
       letter-spacing: 1px;
       text-transform: uppercase;
     }
-    .ui-item { margin-bottom: 8px; font-size: 13px; }
-    .ui-divider { border: 0; border-top: 1px solid rgba(255, 255, 255, 0.12); margin: 10px 0; }
+    .ui-item { margin-bottom: 7px; font-size: 12.5px; }
+    .ui-divider { border: 0; border-top: 1px solid rgba(255, 255, 255, 0.12); margin: 9px 0; }
 
     .stamina-wrapper {
       width: 100%;
@@ -59,6 +59,8 @@
     .state-patrol { color: #63b3ed; }
     .state-search { color: #f6ad55; }
     .state-hunt   { color: #fc8181; font-weight: bold; }
+    .light-on     { color: #48bb78; font-weight: bold; }
+    .light-off    { color: #fc8181; font-weight: bold; }
 
     .overlay {
       display: none;
@@ -96,7 +98,14 @@
     </div>
     <hr class="ui-divider">
     <div class="ui-item">Câmera [C]: <span id="ui-cam">Terceira Pessoa</span></div>
-    <div class="ui-item" style="color: #a0aec0; font-size: 12px;">Mover: WASD | Correr: Shift</div>
+    <div class="ui-item">Guardiões [1-4]: <span id="ui-guardians">1</span></div>
+    <hr class="ui-divider">
+    <div class="ui-item">[5] Ambiente: <span id="ui-l5" class="light-on">ON</span> | [6] Hemisf.: <span id="ui-l6" class="light-on">ON</span></div>
+    <div class="ui-item">[7] Lua (Dir): <span id="ui-l7" class="light-on">ON</span> | [8] Tocha: <span id="ui-l8" class="light-on">ON</span></div>
+    <div class="ui-item">[9] Tochas Parede: <span id="ui-l9" class="light-on">ON</span></div>
+    <div class="ui-item" style="color: #a0aec0; font-size: 11.5px; margin-top: 6px;">
+      Mover: WASD | Correr: Shift
+    </div>
   </div>
 
   <div id="game-over" class="overlay" style="color: #e53e3e;">

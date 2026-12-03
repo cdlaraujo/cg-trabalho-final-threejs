@@ -21,14 +21,14 @@
       position: absolute;
       top: 14px;
       left: 14px;
-      background: rgba(5, 7, 12, 0.78);
+      background: rgba(5, 7, 12, 0.82);
       color: #e2e8f0;
       padding: 14px 16px;
       border: 1px solid rgba(237, 137, 54, 0.45);
       border-radius: 8px;
       pointer-events: none;
       z-index: 10;
-      min-width: 220px;
+      min-width: 245px;
     }
     .ui-title {
       font-weight: bold;
@@ -38,8 +38,8 @@
       letter-spacing: 1px;
       text-transform: uppercase;
     }
-    .ui-item { margin-bottom: 8px; font-size: 13px; }
-    .ui-divider { border: 0; border-top: 1px solid rgba(255, 255, 255, 0.12); margin: 10px 0; }
+    .ui-item { margin-bottom: 7px; font-size: 12.5px; }
+    .ui-divider { border: 0; border-top: 1px solid rgba(255, 255, 255, 0.12); margin: 9px 0; }
 
     .stamina-wrapper {
       width: 100%;
@@ -59,6 +59,8 @@
     .state-patrol { color: #63b3ed; }
     .state-search { color: #f6ad55; }
     .state-hunt   { color: #fc8181; font-weight: bold; }
+    .light-on     { color: #48bb78; font-weight: bold; }
+    .light-off    { color: #fc8181; font-weight: bold; }
 
     .overlay {
       display: none;
@@ -96,7 +98,14 @@
     </div>
     <hr class="ui-divider">
     <div class="ui-item">Câmera [C]: <span id="ui-cam">Terceira Pessoa</span></div>
-    <div class="ui-item" style="color: #a0aec0; font-size: 12px;">Mover: WASD | Correr: Shift</div>
+    <div class="ui-item">Guardiões [1-4]: <span id="ui-guardians">1</span></div>
+    <hr class="ui-divider">
+    <div class="ui-item">[5] Ambiente: <span id="ui-l5" class="light-on">ON</span> | [6] Hemisf.: <span id="ui-l6" class="light-on">ON</span></div>
+    <div class="ui-item">[7] Lua (Dir): <span id="ui-l7" class="light-on">ON</span> | [8] Tocha: <span id="ui-l8" class="light-on">ON</span></div>
+    <div class="ui-item">[9] Tochas Parede: <span id="ui-l9" class="light-on">ON</span></div>
+    <div class="ui-item" style="color: #a0aec0; font-size: 11.5px; margin-top: 6px;">
+      Mover: WASD | Correr: Shift
+    </div>
   </div>
 
   <div id="game-over" class="overlay" style="color: #e53e3e;">
@@ -117,7 +126,7 @@
 const Config = {
   CAMERA: {
     fov: 60,
-    firstPersonFov: 75, // Ângulo de visão maior para não dar enjoo
+    firstPersonFov: 75,
     near: 0.1,
     far: 1000
   },
@@ -132,7 +141,7 @@ const Config = {
     staminaRegen: 22,
     exhaustedThreshold: 25,
     turnSpeed: 2.6,
-    mouseSensitivity: 0.003 // Velocidade do giro da câmera
+    mouseSensitivity: 0.003
   },
 
   GUARDIAN: {
@@ -145,10 +154,10 @@ const Config = {
     catchRadius: 1.75,
     searchDuration: 4.5,
     difficultyTiers: [
-      { patrolSpeed: 2.4, huntSpeed: 4.1, visionRange: 16, walkHearing: 5.5, sprintHearing: 11.0, coreIntensity: 1.2, intercept: false },
-      { patrolSpeed: 2.8, huntSpeed: 4.5, visionRange: 19, walkHearing: 6.5, sprintHearing: 13.0, coreIntensity: 1.8, intercept: false },
-      { patrolSpeed: 3.3, huntSpeed: 5.0, visionRange: 22, walkHearing: 7.5, sprintHearing: 15.0, coreIntensity: 2.5, intercept: true  },
-      { patrolSpeed: 3.8, huntSpeed: 5.5, visionRange: 26, walkHearing: 9.0, sprintHearing: 17.5, coreIntensity: 3.4, intercept: true  }
+      { patrolSpeed: 2.4, huntSpeed: 4.1, visionRange: 16, walkHearing: 5.5, sprintHearing: 11.0, coreIntensity: 1.2 },
+      { patrolSpeed: 2.8, huntSpeed: 4.5, visionRange: 19, walkHearing: 6.5, sprintHearing: 13.0, coreIntensity: 1.8 },
+      { patrolSpeed: 3.3, huntSpeed: 5.0, visionRange: 22, walkHearing: 7.5, sprintHearing: 15.0, coreIntensity: 2.5 },
+      { patrolSpeed: 3.8, huntSpeed: 5.5, visionRange: 26, walkHearing: 9.0, sprintHearing: 17.5, coreIntensity: 3.4 }
     ]
   },
 
@@ -187,8 +196,8 @@ const Config = {
   },
 
   COLORS: {
-    background: 0x010102,
-    fog: 0x010102,
+    background: 0x030305,
+    fog: 0x030305,
     playerSkin: 0x718096,
     playerClothes: 0x2b6cb0,
     playerLeather: 0x2d3748,
@@ -204,13 +213,13 @@ const Config = {
   },
 
   LIGHTS: {
-    exposure: 0.85,          // Reduzido para não estourar a soma das luzes
-    fogDensity: 0.05,
-    ambient: { color: 0x070a12, intensity: 0.02 }, // Quase nula
-    hemi:    { sky: 0x121a2b, ground: 0x020204, intensity: 0.03 },
-    moon:    { color: 0x3b5284, intensity: 0.08, pos: [12, 24, 10] },
+    exposure: 0.95,
+    fogDensity: 0.03,
+    ambient:     { color: 0x0d1322, intensity: 0.12 },
+    hemi:        { sky: 0x1e2b45, ground: 0x030305, intensity: 0.15 },
+    moon:        { color: 0x4c6ef5, intensity: 0.28, pos: [12, 24, 10] },
     playerTorch: { color: 0xed8936, intensity: 3.4, distance: 15, decay: 2 },
-    wallTorch: { color: 0xff7b29, intensity: 1.5, distance: 11, decay: 2 } // Mais fracas
+    wallTorch:   { color: 0xff7b29, intensity: 1.6, distance: 11, decay: 2 }
   }
 };
 
@@ -250,6 +259,7 @@ const Input = {
 
 const HUD = {
   cam: $('ui-cam'),
+  guardiansCount: $('ui-guardians'),
   score: $('ui-score'),
   staminaBar: $('ui-stamina-bar'),
   guardianState: $('ui-guardian-state'),
@@ -276,7 +286,19 @@ const HUD = {
   },
 
   setCameraMode(mode) {
-    this.cam.innerText = mode === 1 ? 'Terceira Pessoa' : 'Primeira Pessoa';
+    const names = { 1: 'Terceira Pessoa', 2: 'Top-Down (Tática)', 3: 'Primeira Pessoa' };
+    this.cam.innerText = names[mode];
+  },
+
+  setGuardianCount(count) {
+    this.guardiansCount.innerText = String(count);
+  },
+
+  setLightStatus(keyNum, isOn) {
+    const el = $(`ui-l${keyNum}`);
+    if (!el) return;
+    el.innerText = isOn ? 'ON' : 'OFF';
+    el.className = isOn ? 'light-on' : 'light-off';
   },
 
   setScore(collected, total) {
@@ -341,16 +363,15 @@ class CameraManager {
     this.camera = camera;
     this.player = player;
     this.level = level;
-    this.mode = 1; // 1: Terceira Pessoa, 2: Primeira Pessoa
+    this.mode = 1; // 1: Terceira Pessoa, 2: Top-Down (Tática), 3: Primeira Pessoa
     this.raycaster = new THREE.Raycaster();
     this.occludedWalls = [];
   }
 
   toggleMode() {
-    this.mode = this.mode === 1 ? 2 : 1;
-    
-    // Troca o FOV (Campo de Visão) para evitar enjoo na 1ª pessoa
-    const targetFov = this.mode === 2 ? Config.CAMERA.firstPersonFov : Config.CAMERA.fov;
+    this.mode = this.mode === 1 ? 2 : (this.mode === 2 ? 3 : 1);
+
+    const targetFov = this.mode === 3 ? Config.CAMERA.firstPersonFov : Config.CAMERA.fov;
     if (this.camera.fov !== targetFov) {
       this.camera.fov = targetFov;
       this.camera.updateProjectionMatrix();
@@ -392,19 +413,21 @@ class CameraManager {
     const pos = this.player.group.position;
 
     if (this.mode === 1) {
-      // Terceira Pessoa
+      // 1. Terceira Pessoa
       this.camera.position.set(pos.x, 14.5, pos.z + 11.5);
       const lookTarget = new THREE.Vector3(pos.x, pos.y + 1.2, pos.z);
       this.camera.lookAt(lookTarget);
       this.handleWallOcclusion(lookTarget);
-      
     } else if (this.mode === 2) {
-      // Primeira Pessoa imersiva
+      // 2. Top-Down (Tática)
+      this.camera.position.set(pos.x, 28, pos.z + 0.5);
+      this.camera.lookAt(pos.x, 0, pos.z);
+    } else if (this.mode === 3) {
+      // 3. Primeira Pessoa
       const rotY = this.player.group.rotation.y;
       const dirX = Math.sin(rotY);
       const dirZ = Math.cos(rotY);
-      
-      // Câmera posicionada exatamente no lugar dos olhos da malha
+
       this.camera.position.set(pos.x + dirX * 0.1, pos.y + 2.35, pos.z + dirZ * 0.1);
       this.camera.lookAt(
         this.camera.position.x + dirX,
@@ -438,6 +461,7 @@ class LevelMap {
     this.wallsBoxes = [];
     this.wallMeshes = [];
     this.wallTorches = [];
+    this.wallTorchesVisible = true;
     this.flickerTimer = 0;
 
     this.relics = [];
@@ -480,7 +504,7 @@ class LevelMap {
     floor.receiveShadow = true;
     this.scene.add(floor);
 
-    // 2. Paredes (apenas dois materiais compartilhados: normal e translúcido)
+    // 2. Paredes (material normal e material translúcido compartilhados)
     const wallGeo = new THREE.BoxGeometry(this.blockSize, 4, this.blockSize);
     this.wallMat = new THREE.MeshStandardMaterial({
       map: loadTexture(Config.TEXTURES.wall, 2, 2),
@@ -504,7 +528,7 @@ class LevelMap {
       });
     });
 
-    // 3. Tochas e Relíquias
+    // 3. Tochas de parede e Relíquias
     this.buildWallTorches();
     this.buildRelics();
   }
@@ -547,6 +571,15 @@ class LevelMap {
     });
   }
 
+  toggleWallTorches() {
+    this.wallTorchesVisible = !this.wallTorchesVisible;
+    for (const torch of this.wallTorches) {
+      torch.light.visible = this.wallTorchesVisible;
+      torch.flame.visible = this.wallTorchesVisible;
+    }
+    return this.wallTorchesVisible;
+  }
+
   buildRelics() {
     const geo = new THREE.OctahedronGeometry(0.45, 0);
     const mat = new THREE.MeshStandardMaterial({
@@ -570,18 +603,18 @@ class LevelMap {
 
       group.add(crystal, glow);
       this.scene.add(group);
-      this.relics.push({ group, crystal, active: true });
+      this.relics.push({ group, crystal, glow, active: true });
     });
   }
 
   update(deltaTime, playerPos = null) {
-    // Oscilação das tochas
-    this.flickerTimer += deltaTime * 7.5;
-    for (const torch of this.wallTorches) {
-      updateTorchFlicker(torch.light, torch.flame, torch.baseIntensity, this.flickerTimer, torch.phase, 0.18);
+    if (this.wallTorchesVisible) {
+      this.flickerTimer += deltaTime * 7.5;
+      for (const torch of this.wallTorches) {
+        updateTorchFlicker(torch.light, torch.flame, torch.baseIntensity, this.flickerTimer, torch.phase, 0.18);
+      }
     }
 
-    // Flutuação e coleta das relíquias
     if (!playerPos) return false;
     this.relicTimer += deltaTime * 3;
     let justCollected = false;
@@ -594,7 +627,8 @@ class LevelMap {
 
       if (Math.hypot(item.group.position.x - playerPos.x, item.group.position.z - playerPos.z) < 1.5) {
         item.active = false;
-        this.scene.remove(item.group);
+        item.crystal.visible = false;
+        item.glow.intensity = 0;
         this.collectedRelics++;
         justCollected = true;
       }
@@ -633,7 +667,6 @@ class Player extends Entity {
     const buckleMat = new THREE.MeshStandardMaterial({ color: Config.COLORS.buckle, metalness: 0.6, roughness: 0.4 });
     const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f0f15 });
 
-    // Torso usa material clonado para ficar invisível na 1ª pessoa sem ocultar braços/pernas
     this.torso = this.addMesh(new THREE.BoxGeometry(0.8, 1.2, 0.5), clothesMat.clone(), this.group, [0, 1.4, 0]);
     this.belt = this.addMesh(new THREE.BoxGeometry(0.85, 0.12, 0.55), leatherMat, this.torso, [0, -0.45, 0]);
     this.buckle = this.addMesh(new THREE.BoxGeometry(0.15, 0.1, 0.05), buckleMat, this.torso, [0, -0.45, 0.29]);
@@ -655,7 +688,6 @@ class Player extends Entity {
     this.addMesh(handGeo, skinMat, this.leftArm, [0, -0.85, 0]);
     this.addMesh(handGeo, skinMat, this.rightArm, [0, -0.85, 0]);
 
-    // Tocha na mão direita
     const torch = this.addMesh(
       new THREE.CylinderGeometry(0.05, 0.06, 0.7),
       new THREE.MeshStandardMaterial({ map: loadTexture(Config.TEXTURES.wood, 1, 2), roughness: 0.85 }),
@@ -680,6 +712,12 @@ class Player extends Entity {
     this.torchLight.shadow.mapSize.set(512, 512);
     this.torchLight.shadow.bias = -0.0005;
     torch.add(this.torchLight);
+  }
+
+  toggleTorch() {
+    this.torchLight.visible = !this.torchLight.visible;
+    this.torchFlame.visible = this.torchLight.visible;
+    return this.torchLight.visible;
   }
 
   setFirstPersonView(enabled) {
@@ -707,6 +745,7 @@ class Player extends Entity {
   }
 
   updateTorch(deltaTime) {
+    if (!this.torchLight.visible) return;
     this.flickerTimer += deltaTime * 9;
     updateTorchFlicker(this.torchLight, this.torchFlame, Config.LIGHTS.playerTorch.intensity, this.flickerTimer, 0, 0.22);
   }
@@ -774,7 +813,7 @@ class Player extends Entity {
   }
 
   update(deltaTime, cameraMode) {
-    const isFP = cameraMode === 2;
+    const isFP = cameraMode === 3;
     this.setFirstPersonView(isFP);
     this.updateTorch(deltaTime);
 
@@ -867,22 +906,6 @@ class GuardianAI {
     return null;
   }
 
-  getInterceptCell(player) {
-    const baseCell = this.level.worldToCell(player.group.position.x, player.group.position.z);
-    if (!this.tier.intercept || !player.isMoving) return baseCell;
-
-    const rotY = player.group.rotation.y;
-    const stepR = Math.round(Math.cos(rotY));
-    const stepC = Math.round(Math.sin(rotY));
-
-    for (let ahead = 2; ahead >= 1; ahead--) {
-      const predR = baseCell.r + stepR * ahead;
-      const predC = baseCell.c + stepC * ahead;
-      if (this.level.isWalkable(predR, predC)) return { r: predR, c: predC };
-    }
-    return baseCell;
-  }
-
   choosePatrolStep() {
     const candidates = DIRS
       .map(([dr, dc]) => ({ r: this.gridPos.r + dr, c: this.gridPos.c + dc }))
@@ -924,7 +947,6 @@ class GuardianAI {
     const currentCell = this.level.worldToCell(currentPos.x, currentPos.z);
     const playerCell = this.level.worldToCell(player.group.position.x, player.group.position.z);
 
-    // Perseguição direta quando ambos estão na mesma célula (avança até capturar)
     if (this.state === 'HUNT' && currentCell.r === playerCell.r && currentCell.c === playerCell.c) {
       this.isDirectPursuit = true;
       this.gridPos = currentCell;
@@ -947,9 +969,7 @@ class GuardianAI {
       let nextCell = null;
 
       if (this.state === 'HUNT') {
-        const goalCell = this.getInterceptCell(player);
-        nextCell = this.findNextStepBFS(this.gridPos, goalCell) ||
-                   this.findNextStepBFS(this.gridPos, playerCell) ||
+        nextCell = this.findNextStepBFS(this.gridPos, playerCell) ||
                    this.findNextStepBFS(this.gridPos, this.lastKnownCell);
       } else if (this.state === 'SEARCH' && this.lastKnownCell) {
         nextCell = this.findNextStepBFS(this.gridPos, this.lastKnownCell);
@@ -1050,13 +1070,22 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(Config.COLORS.background);
 scene.fog = new THREE.FogExp2(Config.COLORS.fog, Config.LIGHTS.fogDensity);
 
-// Iluminação global (substitui LightManager.js)
+// Fontes de iluminação global
 const { ambient, hemi, moon } = Config.LIGHTS;
-scene.add(new THREE.AmbientLight(ambient.color, ambient.intensity));
-scene.add(new THREE.HemisphereLight(hemi.sky, hemi.ground, hemi.intensity));
+const ambientLight = new THREE.AmbientLight(ambient.color, ambient.intensity);
+const hemiLight = new THREE.HemisphereLight(hemi.sky, hemi.ground, hemi.intensity);
 const moonLight = new THREE.DirectionalLight(moon.color, moon.intensity);
 moonLight.position.set(...moon.pos);
-scene.add(moonLight);
+moonLight.castShadow = true;
+moonLight.shadow.mapSize.set(1024, 1024);
+moonLight.shadow.camera.left = -32;
+moonLight.shadow.camera.right = 32;
+moonLight.shadow.camera.top = 32;
+moonLight.shadow.camera.bottom = -32;
+moonLight.shadow.camera.near = 1;
+moonLight.shadow.camera.far = 60;
+moonLight.shadow.bias = -0.0005;
+scene.add(ambientLight, hemiLight, moonLight);
 
 const camera = new THREE.PerspectiveCamera(
   Config.CAMERA.fov,
@@ -1071,7 +1100,8 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 if (THREE.sRGBEncoding !== undefined) renderer.outputEncoding = THREE.sRGBEncoding;
-if (Config.LIGHTS?.exposure) renderer.toneMappingExposure = Config.LIGHTS.exposure;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = Config.LIGHTS.exposure;
 document.body.appendChild(renderer.domElement);
 
 window.addEventListener('resize', () => {
@@ -1098,6 +1128,7 @@ function setGuardianCount(count) {
     g.onRelicCollected(level.collectedRelics);
     guardians.push(g);
   }
+  HUD.setGuardianCount(count);
 }
 setGuardianCount(1);
 
@@ -1107,7 +1138,7 @@ const releasePointer = () => {
 };
 
 renderer.domElement.addEventListener('click', () => {
-  if (!isGameOver && cameraManager.mode === 2 && document.pointerLockElement !== renderer.domElement) {
+  if (!isGameOver && cameraManager.mode === 3 && document.pointerLockElement !== renderer.domElement) {
     renderer.domElement.requestPointerLock?.();
   }
 });
@@ -1123,9 +1154,22 @@ window.addEventListener('keydown', (e) => {
   if (key === 'c') {
     const mode = cameraManager.toggleMode();
     HUD.setCameraMode(mode);
-    if (mode === 1) releasePointer();
+    if (mode !== 3) releasePointer();
   } else if (['1', '2', '3', '4'].includes(key)) {
     setGuardianCount(Number(key));
+  } else if (key === '5') {
+    ambientLight.visible = !ambientLight.visible;
+    HUD.setLightStatus('5', ambientLight.visible);
+  } else if (key === '6') {
+    hemiLight.visible = !hemiLight.visible;
+    HUD.setLightStatus('6', hemiLight.visible);
+  } else if (key === '7') {
+    moonLight.visible = !moonLight.visible;
+    HUD.setLightStatus('7', moonLight.visible);
+  } else if (key === '8') {
+    HUD.setLightStatus('8', player.toggleTorch());
+  } else if (key === '9') {
+    HUD.setLightStatus('9', level.toggleWallTorches());
   }
 });
 

@@ -1,7 +1,7 @@
 export const Config = {
   CAMERA: {
     fov: 60,
-    firstPersonFov: 75, // Ângulo de visão maior para não dar enjoo
+    firstPersonFov: 75,
     near: 0.1,
     far: 1000
   },
@@ -16,7 +16,7 @@ export const Config = {
     staminaRegen: 22,
     exhaustedThreshold: 25,
     turnSpeed: 2.6,
-    mouseSensitivity: 0.003 // Velocidade do giro da câmera
+    mouseSensitivity: 0.003
   },
 
   GUARDIAN: {
@@ -29,10 +29,10 @@ export const Config = {
     catchRadius: 1.75,
     searchDuration: 4.5,
     difficultyTiers: [
-      { patrolSpeed: 2.4, huntSpeed: 4.1, visionRange: 16, walkHearing: 5.5, sprintHearing: 11.0, coreIntensity: 1.2, intercept: false },
-      { patrolSpeed: 2.8, huntSpeed: 4.5, visionRange: 19, walkHearing: 6.5, sprintHearing: 13.0, coreIntensity: 1.8, intercept: false },
-      { patrolSpeed: 3.3, huntSpeed: 5.0, visionRange: 22, walkHearing: 7.5, sprintHearing: 15.0, coreIntensity: 2.5, intercept: true  },
-      { patrolSpeed: 3.8, huntSpeed: 5.5, visionRange: 26, walkHearing: 9.0, sprintHearing: 17.5, coreIntensity: 3.4, intercept: true  }
+      { patrolSpeed: 2.4, huntSpeed: 4.1, visionRange: 16, walkHearing: 5.5, sprintHearing: 11.0, coreIntensity: 1.2 },
+      { patrolSpeed: 2.8, huntSpeed: 4.5, visionRange: 19, walkHearing: 6.5, sprintHearing: 13.0, coreIntensity: 1.8 },
+      { patrolSpeed: 3.3, huntSpeed: 5.0, visionRange: 22, walkHearing: 7.5, sprintHearing: 15.0, coreIntensity: 2.5 },
+      { patrolSpeed: 3.8, huntSpeed: 5.5, visionRange: 26, walkHearing: 9.0, sprintHearing: 17.5, coreIntensity: 3.4 }
     ]
   },
 
@@ -71,8 +71,8 @@ export const Config = {
   },
 
   COLORS: {
-    background: 0x010102,
-    fog: 0x010102,
+    background: 0x030305,
+    fog: 0x030305,
     playerSkin: 0x718096,
     playerClothes: 0x2b6cb0,
     playerLeather: 0x2d3748,
@@ -88,12 +88,12 @@ export const Config = {
   },
 
   LIGHTS: {
-    exposure: 0.85,          // Reduzido para não estourar a soma das luzes
-    fogDensity: 0.05,
-    ambient: { color: 0x070a12, intensity: 0.02 }, // Quase nula
-    hemi:    { sky: 0x121a2b, ground: 0x020204, intensity: 0.03 },
-    moon:    { color: 0x3b5284, intensity: 0.08, pos: [12, 24, 10] },
+    exposure: 0.95,
+    fogDensity: 0.03,
+    ambient:     { color: 0x0d1322, intensity: 0.12 },
+    hemi:        { sky: 0x1e2b45, ground: 0x030305, intensity: 0.15 },
+    moon:        { color: 0x4c6ef5, intensity: 0.28, pos: [12, 24, 10] },
     playerTorch: { color: 0xed8936, intensity: 3.4, distance: 15, decay: 2 },
-    wallTorch: { color: 0xff7b29, intensity: 1.5, distance: 11, decay: 2 } // Mais fracas
+    wallTorch:   { color: 0xff7b29, intensity: 1.6, distance: 11, decay: 2 }
   }
 };

@@ -29,7 +29,6 @@ export class Player extends Entity {
     const buckleMat = new THREE.MeshStandardMaterial({ color: Config.COLORS.buckle, metalness: 0.6, roughness: 0.4 });
     const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f0f15 });
 
-    // Torso usa material clonado para ficar invisível na 1ª pessoa sem ocultar braços/pernas
     this.torso = this.addMesh(new THREE.BoxGeometry(0.8, 1.2, 0.5), clothesMat.clone(), this.group, [0, 1.4, 0]);
     this.belt = this.addMesh(new THREE.BoxGeometry(0.85, 0.12, 0.55), leatherMat, this.torso, [0, -0.45, 0]);
     this.buckle = this.addMesh(new THREE.BoxGeometry(0.15, 0.1, 0.05), buckleMat, this.torso, [0, -0.45, 0.29]);
@@ -51,7 +50,6 @@ export class Player extends Entity {
     this.addMesh(handGeo, skinMat, this.leftArm, [0, -0.85, 0]);
     this.addMesh(handGeo, skinMat, this.rightArm, [0, -0.85, 0]);
 
-    // Tocha na mão direita
     const torch = this.addMesh(
       new THREE.CylinderGeometry(0.05, 0.06, 0.7),
       new THREE.MeshStandardMaterial({ map: loadTexture(Config.TEXTURES.wood, 1, 2), roughness: 0.85 }),
@@ -76,6 +74,12 @@ export class Player extends Entity {
     this.torchLight.shadow.mapSize.set(512, 512);
     this.torchLight.shadow.bias = -0.0005;
     torch.add(this.torchLight);
+  }
+
+  toggleTorch() {
+    this.torchLight.visible = !this.torchLight.visible;
+    this.torchFlame.visible = this.torchLight.visible;
+    return this.torchLight.visible;
   }
 
   setFirstPersonView(enabled) {
@@ -103,6 +107,7 @@ export class Player extends Entity {
   }
 
   updateTorch(deltaTime) {
+    if (!this.torchLight.visible) return;
     this.flickerTimer += deltaTime * 9;
     updateTorchFlicker(this.torchLight, this.torchFlame, Config.LIGHTS.playerTorch.intensity, this.flickerTimer, 0, 0.22);
   }
@@ -170,7 +175,7 @@ export class Player extends Entity {
   }
 
   update(deltaTime, cameraMode) {
-    const isFP = cameraMode === 2;
+    const isFP = cameraMode === 3;
     this.setFirstPersonView(isFP);
     this.updateTorch(deltaTime);
 

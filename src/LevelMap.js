@@ -22,6 +22,7 @@ export class LevelMap {
     this.wallsBoxes = [];
     this.wallMeshes = [];
     this.wallTorches = [];
+    this.wallTorchesVisible = true;
     this.flickerTimer = 0;
 
     this.relics = [];
@@ -64,7 +65,7 @@ export class LevelMap {
     floor.receiveShadow = true;
     this.scene.add(floor);
 
-    // 2. Paredes (apenas dois materiais compartilhados: normal e translúcido)
+    // 2. Paredes (material normal e material translúcido compartilhados)
     const wallGeo = new THREE.BoxGeometry(this.blockSize, 4, this.blockSize);
     this.wallMat = new THREE.MeshStandardMaterial({
       map: loadTexture(Config.TEXTURES.wall, 2, 2),
@@ -88,7 +89,7 @@ export class LevelMap {
       });
     });
 
-    // 3. Tochas e Relíquias
+    // 3. Tochas de parede e Relíquias
     this.buildWallTorches();
     this.buildRelics();
   }
@@ -131,6 +132,15 @@ export class LevelMap {
     });
   }
 
+  toggleWallTorches() {
+    this.wallTorchesVisible = !this.wallTorchesVisible;
+    for (const torch of this.wallTorches) {
+      torch.light.visible = this.wallTorchesVisible;
+      torch.flame.visible = this.wallTorchesVisible;
+    }
+    return this.wallTorchesVisible;
+  }
+
   buildRelics() {
     const geo = new THREE.OctahedronGeometry(0.45, 0);
     const mat = new THREE.MeshStandardMaterial({
@@ -154,18 +164,18 @@ export class LevelMap {
 
       group.add(crystal, glow);
       this.scene.add(group);
-      this.relics.push({ group, crystal, active: true });
+      this.relics.push({ group, crystal, glow, active: true });
     });
   }
 
   update(deltaTime, playerPos = null) {
-    // Oscilação das tochas
-    this.flickerTimer += deltaTime * 7.5;
-    for (const torch of this.wallTorches) {
-      updateTorchFlicker(torch.light, torch.flame, torch.baseIntensity, this.flickerTimer, torch.phase, 0.18);
+    if (this.wallTorchesVisible) {
+      this.flickerTimer += deltaTime * 7.5;
+      for (const torch of this.wallTorches) {
+        updateTorchFlicker(torch.light, torch.flame, torch.baseIntensity, this.flickerTimer, torch.phase, 0.18);
+      }
     }
 
-    // Flutuação e coleta das relíquias
     if (!playerPos) return false;
     this.relicTimer += deltaTime * 3;
     let justCollected = false;
@@ -178,7 +188,8 @@ export class LevelMap {
 
       if (Math.hypot(item.group.position.x - playerPos.x, item.group.position.z - playerPos.z) < 1.5) {
         item.active = false;
-        this.scene.remove(item.group);
+        item.crystal.visible = false;
+        item.glow.intensity = 0;
         this.collectedRelics++;
         justCollected = true;
       }

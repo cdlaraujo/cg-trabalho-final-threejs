@@ -10,13 +10,22 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(Config.COLORS.background);
 scene.fog = new THREE.FogExp2(Config.COLORS.fog, Config.LIGHTS.fogDensity);
 
-// Iluminação global (substitui LightManager.js)
+// Fontes de iluminação global
 const { ambient, hemi, moon } = Config.LIGHTS;
-scene.add(new THREE.AmbientLight(ambient.color, ambient.intensity));
-scene.add(new THREE.HemisphereLight(hemi.sky, hemi.ground, hemi.intensity));
+const ambientLight = new THREE.AmbientLight(ambient.color, ambient.intensity);
+const hemiLight = new THREE.HemisphereLight(hemi.sky, hemi.ground, hemi.intensity);
 const moonLight = new THREE.DirectionalLight(moon.color, moon.intensity);
 moonLight.position.set(...moon.pos);
-scene.add(moonLight);
+moonLight.castShadow = true;
+moonLight.shadow.mapSize.set(1024, 1024);
+moonLight.shadow.camera.left = -32;
+moonLight.shadow.camera.right = 32;
+moonLight.shadow.camera.top = 32;
+moonLight.shadow.camera.bottom = -32;
+moonLight.shadow.camera.near = 1;
+moonLight.shadow.camera.far = 60;
+moonLight.shadow.bias = -0.0005;
+scene.add(ambientLight, hemiLight, moonLight);
 
 const camera = new THREE.PerspectiveCamera(
   Config.CAMERA.fov,
@@ -31,7 +40,8 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 if (THREE.sRGBEncoding !== undefined) renderer.outputEncoding = THREE.sRGBEncoding;
-if (Config.LIGHTS?.exposure) renderer.toneMappingExposure = Config.LIGHTS.exposure;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = Config.LIGHTS.exposure;
 document.body.appendChild(renderer.domElement);
 
 window.addEventListener('resize', () => {
@@ -58,6 +68,7 @@ function setGuardianCount(count) {
     g.onRelicCollected(level.collectedRelics);
     guardians.push(g);
   }
+  HUD.setGuardianCount(count);
 }
 setGuardianCount(1);
 
@@ -67,7 +78,7 @@ const releasePointer = () => {
 };
 
 renderer.domElement.addEventListener('click', () => {
-  if (!isGameOver && cameraManager.mode === 2 && document.pointerLockElement !== renderer.domElement) {
+  if (!isGameOver && cameraManager.mode === 3 && document.pointerLockElement !== renderer.domElement) {
     renderer.domElement.requestPointerLock?.();
   }
 });
@@ -83,9 +94,22 @@ window.addEventListener('keydown', (e) => {
   if (key === 'c') {
     const mode = cameraManager.toggleMode();
     HUD.setCameraMode(mode);
-    if (mode === 1) releasePointer();
+    if (mode !== 3) releasePointer();
   } else if (['1', '2', '3', '4'].includes(key)) {
     setGuardianCount(Number(key));
+  } else if (key === '5') {
+    ambientLight.visible = !ambientLight.visible;
+    HUD.setLightStatus('5', ambientLight.visible);
+  } else if (key === '6') {
+    hemiLight.visible = !hemiLight.visible;
+    HUD.setLightStatus('6', hemiLight.visible);
+  } else if (key === '7') {
+    moonLight.visible = !moonLight.visible;
+    HUD.setLightStatus('7', moonLight.visible);
+  } else if (key === '8') {
+    HUD.setLightStatus('8', player.toggleTorch());
+  } else if (key === '9') {
+    HUD.setLightStatus('9', level.toggleWallTorches());
   }
 });
 
