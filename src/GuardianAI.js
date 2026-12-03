@@ -67,22 +67,6 @@ export class GuardianAI {
     return null;
   }
 
-  getInterceptCell(player) {
-    const baseCell = this.level.worldToCell(player.group.position.x, player.group.position.z);
-    if (!this.tier.intercept || !player.isMoving) return baseCell;
-
-    const rotY = player.group.rotation.y;
-    const stepR = Math.round(Math.cos(rotY));
-    const stepC = Math.round(Math.sin(rotY));
-
-    for (let ahead = 2; ahead >= 1; ahead--) {
-      const predR = baseCell.r + stepR * ahead;
-      const predC = baseCell.c + stepC * ahead;
-      if (this.level.isWalkable(predR, predC)) return { r: predR, c: predC };
-    }
-    return baseCell;
-  }
-
   choosePatrolStep() {
     const candidates = DIRS
       .map(([dr, dc]) => ({ r: this.gridPos.r + dr, c: this.gridPos.c + dc }))
@@ -124,7 +108,6 @@ export class GuardianAI {
     const currentCell = this.level.worldToCell(currentPos.x, currentPos.z);
     const playerCell = this.level.worldToCell(player.group.position.x, player.group.position.z);
 
-    // Perseguição direta quando ambos estão na mesma célula (avança até capturar)
     if (this.state === 'HUNT' && currentCell.r === playerCell.r && currentCell.c === playerCell.c) {
       this.isDirectPursuit = true;
       this.gridPos = currentCell;
@@ -147,9 +130,7 @@ export class GuardianAI {
       let nextCell = null;
 
       if (this.state === 'HUNT') {
-        const goalCell = this.getInterceptCell(player);
-        nextCell = this.findNextStepBFS(this.gridPos, goalCell) ||
-                   this.findNextStepBFS(this.gridPos, playerCell) ||
+        nextCell = this.findNextStepBFS(this.gridPos, playerCell) ||
                    this.findNextStepBFS(this.gridPos, this.lastKnownCell);
       } else if (this.state === 'SEARCH' && this.lastKnownCell) {
         nextCell = this.findNextStepBFS(this.gridPos, this.lastKnownCell);

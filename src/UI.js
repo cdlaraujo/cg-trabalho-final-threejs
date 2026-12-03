@@ -34,6 +34,7 @@ export const Input = {
 
 export const HUD = {
   cam: $('ui-cam'),
+  guardiansCount: $('ui-guardians'),
   score: $('ui-score'),
   staminaBar: $('ui-stamina-bar'),
   guardianState: $('ui-guardian-state'),
@@ -60,7 +61,19 @@ export const HUD = {
   },
 
   setCameraMode(mode) {
-    this.cam.innerText = mode === 1 ? 'Terceira Pessoa' : 'Primeira Pessoa';
+    const names = { 1: 'Terceira Pessoa', 2: 'Top-Down (Tática)', 3: 'Primeira Pessoa' };
+    this.cam.innerText = names[mode];
+  },
+
+  setGuardianCount(count) {
+    this.guardiansCount.innerText = String(count);
+  },
+
+  setLightStatus(keyNum, isOn) {
+    const el = $(`ui-l${keyNum}`);
+    if (!el) return;
+    el.innerText = isOn ? 'ON' : 'OFF';
+    el.className = isOn ? 'light-on' : 'light-off';
   },
 
   setScore(collected, total) {
